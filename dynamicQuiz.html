@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="dynamicQuiz.css">
+    <title>Document</title> 
+</head>
+<body>
+      <header>
+        <h1>Career Path Finder</h1>
+    </header>
+    
+    <section id="mainHead">
+        <h2>Take this quiz and find the path meant for you. Good luck!</h2>
+    </section>
+
+    <h2 id="roundTitle"></h2>
+    <div id="question"></div>
+    <div id="answers"></div>
+    <button id="nextButton">Next</button>
+    <div class="progressBar">
+      <div class="bar"></div>
+    </div>
+   
+
+    <script>
+   
+      const quizData = [
+  {
+    round: "Interests & Enjoyment",
+    questions: [
+      {
+        q: "When someone gives you a new device, what do you do first?",
+        answers: ["Understand how it works", "Explore features", "Read instructions", "Ask someone to set it up"]
+      },
+      {
+        q: "What type of YouTube videos do you randomly end up watching?",
+        answers: ["Tech breakdowns", "Creative content", "Psychology/self-help", "Travel/lifestyle"]
+      },
+      {
+        q: "At a university event, which role attracts you the most?",
+        answers: ["Technical work", "Designing/decor", "Organizing", "Hosting/speaking"]
+      },
+      {
+        q: "When you get an idea, what do you usually do?",
+        answers: ["Sketch it", "Analyze it", "Talk about it", "Forget it"]
+      },
+      {
+        q: "In your free time, what are you most likely doing?",
+        answers: ["Trying tools/apps", "Creating something", "Socializing", "Scrolling or gaming"]
+      }
+    ]
+  },
+
+  {
+    round: "Skills & Strengths",
+    questions: [
+      {
+        q: "People usually come to you for help with…",
+        answers: ["Tech/logic", "Design/creativity", "Explaining things", "Advice/emotional support"]
+      },
+      {
+        q: "When studying, you remember things better by…",
+        answers: ["Logic", "Visualizing", "Teaching others", "Repetition"]
+      },
+      {
+        q: "If you have 24 hours to do a project, you will…",
+        answers: ["Break into systems", "Make it creative", "Plan with others", "Focus and do it alone"]
+      },
+      {
+        q: "Which tasks drain your energy the most?",
+        answers: ["Repetitive tasks", "Technical errors", "Social interaction", "Creative work"]
+      },
+      {
+        q: "Which sentence fits you the most?",
+        answers: ["I see patterns quickly", "I generate ideas", "I communicate clearly", "I support others"]
+      }
+    ]
+  },
+
+  {
+    round: "Personality Traits",
+    questions: [
+      {
+        q: "When entering a new place, what do you notice first?",
+        answers: ["Systems/tools", "Visuals/colors", "People", "Rules/structure"]
+      },
+      {
+        q: "In group projects, what annoys you the most?",
+        answers: ["Slow thinkers", "No creativity", "No teamwork", "Bad planning"]
+      },
+      {
+        q: "Your thinking style is mostly…",
+        answers: ["Analytical", "Creative", "Practical", "People-focused"]
+      },
+      {
+        q: "You make decisions based on…",
+        answers: ["Logic", "Intuition", "Practicality", "Emotions"]
+      },
+      {
+        q: "Which failure scares you the most?",
+        answers: ["Technical failure", "Creative failure", "Social failure", "Personal disappointment"]
+      }
+    ]
+  },
+
+  {
+    round: "Values & Motivation",
+    questions: [
+      {
+        q: "What motivates you the most in a job?",
+        answers: ["Innovation", "Creative freedom", "Influence", "Stability"]
+      },
+      {
+        q: "If a job is high-paying but boring, will you stay?",
+        answers: ["Yes", "No", "Maybe", "Only short-term"]
+      },
+      {
+        q: "Your ideal work impact is…",
+        answers: ["Improving technology", "Making things beautiful", "Helping people", "Leading change"]
+      },
+      {
+        q: "You prefer a job where success depends on…",
+        answers: ["Skills", "Ideas", "Teamwork", "Responsibility"]
+      },
+      {
+        q: "If two offers come (safe vs risky but exciting), you choose…",
+        answers: ["Safe job", "Risky job", "Depends on situation", "Not sure yet"]
+      }
+    ]
+  },
+
+  {
+    round: "Work Style Preferences",
+    questions: [
+      {
+        q: "Your perfect workspace is…",
+        answers: ["Tech & gadgets", "Creative aesthetic", "Collaborative space", "Quiet and organized"]
+      },
+      {
+        q: "How do you react when tasks change suddenly?",
+        answers: ["Adapt fast", "Get stressed", "Reorganize", "Need time to adjust"]
+      },
+      {
+        q: "Which work pace suits you?",
+        answers: ["Fast and challenging", "Creative and flexible", "Steady and planned", "Team-oriented"]
+      },
+      {
+        q: "You prefer tasks that…",
+        answers: ["Have logic", "Have creativity", "Have people interaction", "Have structure"]
+      },
+      {
+        q: "Your problem-solving style is…",
+        answers: ["Research and analysis", "Experiment and try", "Get ideas from people", "Follow proven methods"]
+      }
+    ]
+  }
+];
+ 
+
+// ---------------------------------------------
+// QUIZ ENGINE
+// ---------------------------------------------
+ 
+let roundIndex = 0;
+let quesIndex = 0;
+
+let roundChoices = [];  // store answers of current round
+let weights = Array(12).fill(0); // your 12 career categories
+
+const careers = [
+  "Software Engineer",
+  "Web Developer",
+  "Data Analyst",
+  "Graphic Designer",
+  "UI/UX Designer",
+  "Digital Artist",
+  "Business Manager",
+  "Project Manager",
+  "HR Specialist",
+  "Psychologist",
+  "Historian",
+  "Content Creator"
+];
+
+function loadQues() {
+  const curRound = quizData[roundIndex];
+  const curQues = curRound.questions[quesIndex];
+
+  document.getElementById("roundTitle").textContent =
+    `Round ${roundIndex + 1}: ${curRound.round}`;
+
+  document.getElementById("question").textContent = curQues.q;
+
+  const optionDiv = document.getElementById("answers");
+  optionDiv.innerHTML = "";
+
+  curQues.answers.forEach((option, index) => {
+    const btn = document.createElement("button");
+    btn.classList.add("option_btn");
+    btn.textContent = option;
+
+    btn.onclick = () => {
+      document.querySelectorAll(".option_btn")
+              .forEach(b => b.classList.remove("selected"));
+
+      btn.classList.add("selected");
+
+      // store answer for this question
+      roundChoices[quesIndex] = index;
+    };
+
+    optionDiv.appendChild(btn);
+  });
+}
+
+
+// Find most frequent category of the round
+function getDominantCategory(arr) {
+  const count = {};
+
+  arr.forEach(i => {
+    count[i] = (count[i] || 0) + 1;
+  });
+
+  return Object.keys(count)
+               .reduce((a, b) => count[a] > count[b] ? a : b);
+}
+
+
+// Add weight to selected category
+function addWeights(catIndex) {
+  weights[catIndex]++;
+}
+
+
+document.getElementById("nextButton").addEventListener("click", () => {
+
+  const select = document.querySelector(".selected");
+  if (!select) {
+    alert("Please select an answer");
+    return;
+  }
+
+  quesIndex++;
+
+  // End of round
+  if (quesIndex >= quizData[roundIndex].questions.length) {
+
+    const bestCategory = getDominantCategory(roundChoices);
+    addWeights(bestCategory);
+
+    // prepare next round
+    roundChoices = [];
+    quesIndex = 0;
+    roundIndex++;
+
+    updateBar();
+  }
+
+  // End of quiz
+  if (roundIndex >= quizData.length) {
+    finishQuiz();
+    return;
+  }
+
+  loadQues();
+});
+
+
+// Final result
+function finishQuiz() {
+  const best = weights.indexOf(Math.max(...weights));
+  alert("Suggested Career: " + careers[best]);
+}
+
+
+// Update progress bar
+function updateBar() {
+  let percent = (roundIndex / quizData.length) * 100;
+  document.querySelector(".bar").style.width = percent + "%";
+}
+
+loadQues();
+</script>
+
+<footer>
+<p>&copy; 2025 Noor Fatima | All rights reserved</p>
+</footer>
+
+</body>
+</html>
+
+
+
+   
